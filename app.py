@@ -9,7 +9,9 @@ st.set_page_config(
 )
 
 # SESSION STATE
-defaults = {
+defaults = { "selected_professional": "Ananya Services",
+"selected_slot": "10 AM – 11 AM",
+"booking_confirmed": False
     "step": 1,
     "service": "Home cleaning",
     "problem": "",
@@ -50,9 +52,8 @@ def restart():
 # HEADER
 st.title("🏠 Booking Confidence Assistant")
 st.caption("Independent student prototype | Urban Company product project")
-st.progress(st.session_state.step / 5)
-st.caption(f"Step {st.session_state.step} of 5")
-
+st.progress(st.session_state.step / 7)
+st.caption(f"Step {st.session_state.step} of 7")
 
 # STEP 1: WELCOME
 if st.session_state.step == 1:
@@ -296,7 +297,11 @@ elif st.session_state.step == 5:
         "availability, prices, ratings or booking systems."
     )
 
-    st.button("Start again", on_click=restart)
+   if st.button("Choose a professional", type="primary"):
+    st.session_state.step = 6
+    st.rerun()
+
+st.button("Start again", on_click=restart)
 
 
 st.divider()
