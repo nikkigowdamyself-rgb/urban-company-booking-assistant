@@ -303,6 +303,128 @@ elif st.session_state.step == 5:
         st.rerun()
 
     st.button("Start again", on_click=restart)
+    
+# STEP 6: PROFESSIONAL SELECTION
+elif st.session_state.step == 6:
+
+    st.header("Choose your service professional")
+    st.write("Explore these sample professionals for your selected service.")
+
+    st.info(
+        "Demonstration only: these are fictional profiles "
+        "and mock appointment slots, not actual Urban Company listings."
+    )
+
+    professionals = {
+        "Ananya Services": {
+            "rating": "4.8 / 5 (sample)",
+            "experience": "5 years (sample)",
+            "description": "Specialises in detailed home cleaning."
+        },
+        "Ravi Home Experts": {
+            "rating": "4.7 / 5 (sample)",
+            "experience": "4 years (sample)",
+            "description": "Focuses on reliable home services."
+        },
+        "Priya Professional Services": {
+            "rating": "4.9 / 5 (sample)",
+            "experience": "6 years (sample)",
+            "description": "Offers detailed service preparation."
+        }
+    }
+
+    for name, details in professionals.items():
+        with st.container(border=True):
+            st.subheader(name)
+            st.write("⭐", details["rating"])
+            st.write("Experience:", details["experience"])
+            st.write(details["description"])
+
+    selected = st.selectbox(
+        "Select a professional",
+        list(professionals.keys()),
+        index=list(professionals.keys()).index(
+            st.session_state.selected_professional
+        )
+    )
+
+    st.session_state.selected_professional = selected
+
+    st.subheader("Choose an appointment slot")
+
+    slots = [
+        "10 AM – 11 AM",
+        "11 AM – 12 PM",
+        "2 PM – 3 PM",
+        "4 PM – 5 PM"
+    ]
+
+    st.session_state.selected_slot = st.radio(
+        "Available sample slots",
+        slots,
+        index=slots.index(st.session_state.selected_slot)
+    )
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        if st.button("Back"):
+            st.session_state.step = 5
+            st.rerun()
+
+    with col2:
+        if st.button("Review booking", type="primary"):
+            st.session_state.step = 7
+            st.rerun()
+
+
+# STEP 7: BOOKING CONFIRMATION
+elif st.session_state.step == 7:
+
+    st.header("Review your booking")
+
+    st.write("Please review your selected details.")
+
+    st.subheader("Booking details")
+    st.write("**Service:**", st.session_state.service)
+    st.write("**Requirement:**", st.session_state.problem)
+    st.write("**Professional:**", st.session_state.selected_professional)
+    st.write("**Preferred date:**", st.session_state.deadline)
+    st.write("**Selected time:**", st.session_state.selected_slot)
+
+    st.warning(
+        "This is a simulated booking. No actual professional "
+        "has been assigned and no payment has been collected."
+    )
+
+    if not st.session_state.booking_confirmed:
+        if st.button("Confirm demo booking", type="primary"):
+            st.session_state.booking_confirmed = True
+            st.rerun()
+    else:
+        st.success("Demo booking confirmed!")
+
+        st.subheader("Your demo booking reference")
+        st.code("DEMO-UC-001")
+
+        st.write("Your selected professional:")
+        st.write(st.session_state.selected_professional)
+
+        st.write("Your selected appointment:")
+        st.write(
+            f"{st.session_state.deadline} | "
+            f"{st.session_state.selected_slot}"
+        )
+
+        st.caption(
+            "This confirmation is for prototype testing only. "
+            "It is not an actual Urban Company appointment."
+        )
+
+    if st.button("Start again"):
+        restart()
+        st.rerun()
+
 st.divider()
 st.caption("Independent student prototype | Not an official Urban Company app")
 
