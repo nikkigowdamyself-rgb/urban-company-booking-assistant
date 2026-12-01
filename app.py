@@ -298,12 +298,11 @@ elif st.session_state.step == 5:
         "availability, prices, ratings or booking systems."
     )
 
-         if st.button("Choose a professional", type="primary"):
+    if st.button("Choose a professional", type="primary"):
         st.session_state.step = 6
         st.rerun()
 
     st.button("Start again", on_click=restart)
-
 st.divider()
 st.caption("Independent student prototype | Not an official Urban Company app")
 
