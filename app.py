@@ -119,7 +119,7 @@ elif st.session_state.step == 2:
             previous_step()
             st.rerun()
     with col2:
-        if st.button("Continue", type="primary):
+        if st.button("Continue", type="primary"):
             if not st.session_state.problem.strip():
                 st.warning("Please describe what you need help with.")
             else:
