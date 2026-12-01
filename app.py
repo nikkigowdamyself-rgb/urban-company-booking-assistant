@@ -1,4 +1,10 @@
+from datetime import date
 
+if "deadline" not in st.session_state:
+    st.session_state.deadline = date.today()
+
+if "time_window" not in st.session_state:
+    st.session_state.time_window = "Any time"
 
 import streamlit as st
 
@@ -155,7 +161,23 @@ elif st.session_state.step == 3:
     with col2:
         if st.button("Create my checklist", type="primary"):
             next_step()
-            st.rerun()
+            st.rerun() 
+            st.subheader("When do you need the service?")
+
+st.session_state.deadline = st.date_input(
+    "Latest date by which you need the service"
+)
+
+st.session_state.time_window = st.selectbox(
+    "Preferred arrival time",
+    [
+        "Any time",
+        "8 AM – 11 AM",
+        "11 AM – 2 PM",
+        "2 PM – 5 PM",
+        "5 PM – 8 PM"
+    ]
+)
 
 # ---------- STEP 4: CHECKLIST ----------
 elif st.session_state.step == 4:
@@ -241,3 +263,25 @@ elif st.session_state.step == 5:
 
 st.divider()
 st.caption("Independent student prototype | Not an official Urban Company application")
+st.write(
+    f"**Your deadline:** {st.session_state.deadline}"
+)
+
+st.write(
+    f"**Preferred arrival time:** {st.session_state.time_window}"
+)
+
+st.subheader("Availability")
+
+st.warning(
+    "Live professional availability has not been verified. "
+    "Please check the Urban Company app for available slots "
+    "and confirmed arrival timing."
+)
+
+st.subheader("Your next action")
+
+st.write(
+    "Open Urban Company, select your service, "
+    "check available slots, and confirm your booking."
+)
