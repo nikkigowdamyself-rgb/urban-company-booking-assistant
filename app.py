@@ -1,12 +1,6 @@
-from datetime import date
-
-if "deadline" not in st.session_state:
-    st.session_state.deadline = date.today()
-
-if "time_window" not in st.session_state:
-    st.session_state.time_window = "Any time"
 
 import streamlit as st
+from datetime import date
 
 st.set_page_config(
     page_title="Booking Confidence Assistant",
@@ -14,28 +8,24 @@ st.set_page_config(
     layout="centered"
 )
 
-# ---------- SESSION STATE ----------
-if "step" not in st.session_state:
-    st.session_state.step = 1
+# SESSION STATE
+defaults = {
+    "step": 1,
+    "service": "Home cleaning",
+    "problem": "",
+    "urgency": "Within a week",
+    "last_service": "Not sure",
+    "deadline": date.today(),
+    "time_window": "Any time"
+}
 
-if "service" not in st.session_state:
-    st.session_state.service = "Home cleaning"
+for key, value in defaults.items():
+    if key not in st.session_state:
+        st.session_state[key] = value
 
-if "problem" not in st.session_state:
-    st.session_state.problem = ""
-
-if "urgency" not in st.session_state:
-    st.session_state.urgency = "Within a week"
-
-if "last_service" not in st.session_state:
-    st.session_state.last_service = "Not sure"
-
-# ---------- DESIGN ----------
+# DESIGN
 st.markdown("""
 <style>
-.main {
-    background-color: #f7f9fc;
-}
 .block-container {
     max-width: 760px;
     padding-top: 2rem;
@@ -51,93 +41,100 @@ h1, h2, h3 {
 </style>
 """, unsafe_allow_html=True)
 
-def next_step():
-    st.session_state.step += 1
-
-def previous_step():
-    st.session_state.step -= 1
 
 def restart():
-    for key in ["service", "problem", "urgency", "last_service"]:
-        if key in st.session_state:
-            del st.session_state[key]
-    st.session_state.step = 1
+    for key, value in defaults.items():
+        st.session_state[key] = value
 
-# ---------- HEADER ----------
+
+# HEADER
 st.title("🏠 Booking Confidence Assistant")
-st.caption("An independent student prototype for the Urban Company product management project.")
+st.caption("Independent student prototype | Urban Company product project")
 st.progress(st.session_state.step / 5)
 st.caption(f"Step {st.session_state.step} of 5")
 
-# ---------- STEP 1: WELCOME ----------
+
+# STEP 1: WELCOME
 if st.session_state.step == 1:
-    st.title("Make your next home-service decision with confidence.")
+
+    st.header("Plan your next home service with confidence")
+
     st.write(
-        "Understand what you need, identify what is still unclear, "
-        "and prepare the right questions before choosing a service provider."
+        "Understand your service needs, prepare the right questions "
+        "and make an informed decision before booking."
     )
 
     st.info(
-        "This assistant helps you make an informed decision. "
-        "It does not force you to book or recommend unnecessary services."
+        "This assistant helps you plan. It does not force you to book."
     )
 
-    st.subheader("Why use this assistant?")
-    st.write("✓ Understand your service requirement")
-    st.write("✓ Identify information you may be missing")
-    st.write("✓ Prepare questions before choosing a provider")
-    st.write("✓ Make your own informed decision")
+    st.subheader("What you can do")
+    st.write("✓ Explain your service requirement")
+    st.write("✓ Clarify important details")
+    st.write("✓ Prepare a personalised checklist")
+    st.write("✓ Set your preferred service deadline")
 
-    if st.button("Get started", type="primary", use_container_width=True):
-        next_step()
+    if st.button("Get started", type="primary"):
+        st.session_state.step = 2
         st.rerun()
 
-# ---------- STEP 2: REQUIREMENT ----------
+
+# STEP 2: REQUIREMENT
 elif st.session_state.step == 2:
-    st.header("Understand your service requirement")
+
+    st.header("Understand your requirement")
+
+    services = [
+        "Home cleaning",
+        "Plumbing",
+        "Electrician",
+        "AC service"
+    ]
 
     st.session_state.service = st.selectbox(
         "Which service do you need?",
-        ["Home cleaning", "Plumbing", "Electrician", "AC service"],
-        index=[
-            "Home cleaning", "Plumbing", "Electrician", "AC service"
-        ].index(st.session_state.service)
+        services,
+        index=services.index(st.session_state.service)
     )
 
     st.session_state.problem = st.text_area(
-        "Tell us what you need help with",
+        "Describe what you need help with",
         value=st.session_state.problem,
-        placeholder="Example: My bathroom needs deep cleaning..."
+        placeholder="Example: I need deep cleaning for my bathroom."
     )
 
     st.session_state.urgency = st.selectbox(
-        "When do you need this service?",
-        ["As soon as possible", "Within a week", "Within a month", "Just exploring"],
-        index=[
-            "As soon as possible", "Within a week",
-            "Within a month", "Just exploring"
-        ].index(st.session_state.urgency)
+        "How soon do you need the service?",
+        [
+            "As soon as possible",
+            "Within a week",
+            "Within a month",
+            "Just exploring"
+        ]
     )
 
     col1, col2 = st.columns(2)
+
     with col1:
         if st.button("Back"):
-            previous_step()
+            st.session_state.step = 1
             st.rerun()
+
     with col2:
         if st.button("Continue", type="primary"):
             if not st.session_state.problem.strip():
-                st.warning("Please describe what you need help with.")
+                st.warning("Please describe your requirement.")
             else:
-                next_step()
+                st.session_state.step = 3
                 st.rerun()
 
-# ---------- STEP 3: CLARIFICATION ----------
-elif st.session_state.step == 3:
-    st.header("Let's clarify your requirement")
-    st.write("A few more details can help you prepare for the service.")
 
-    st.write(f"**Your selected service:** {st.session_state.service}")
+# STEP 3: CLARIFICATION AND DEADLINE
+elif st.session_state.step == 3:
+
+    st.header("Let's clarify your requirement")
+
+    st.write(f"**Service:** {st.session_state.service}")
     st.write(f"**Your requirement:** {st.session_state.problem}")
 
     st.session_state.last_service = st.radio(
@@ -148,140 +145,160 @@ elif st.session_state.step == 3:
         )
     )
 
-    st.info(
-        "You don't need to share personal or sensitive information. "
-        "If something is unknown, you can say so."
+    st.divider()
+
+    st.subheader("When do you need the service?")
+
+    st.session_state.deadline = st.date_input(
+        "Your preferred service date",
+        value=st.session_state.deadline,
+        min_value=date.today()
+    )
+
+    st.session_state.time_window = st.selectbox(
+        "Preferred arrival time",
+        [
+            "Any time",
+            "8 AM – 11 AM",
+            "11 AM – 2 PM",
+            "2 PM – 5 PM",
+            "5 PM – 8 PM"
+        ]
+    )
+
+    st.caption(
+        "These are your preferences, not a confirmed appointment."
     )
 
     col1, col2 = st.columns(2)
+
     with col1:
         if st.button("Back"):
-            previous_step()
+            st.session_state.step = 2
             st.rerun()
+
     with col2:
         if st.button("Create my checklist", type="primary"):
-            next_step()
-            st.rerun() 
-            st.subheader("When do you need the service?")
+            st.session_state.step = 4
+            st.rerun()
 
-st.session_state.deadline = st.date_input(
-    "Latest date by which you need the service"
-)
 
-st.session_state.time_window = st.selectbox(
-    "Preferred arrival time",
-    [
-        "Any time",
-        "8 AM – 11 AM",
-        "11 AM – 2 PM",
-        "2 PM – 5 PM",
-        "5 PM – 8 PM"
-    ]
-)
-
-# ---------- STEP 4: CHECKLIST ----------
+# STEP 4: CHECKLIST
 elif st.session_state.step == 4:
-    st.header("Your pre-booking confidence checklist")
-    st.write("Use these points to check whether your requirement is clear.")
 
-    service_questions = {
+    st.header("Your confidence checklist")
+
+    questions = {
         "Home cleaning": [
             "Which rooms or areas need cleaning?",
             "Is this regular cleaning or deep cleaning?",
-            "Are there any specific areas that need extra attention?",
-            "What should be included in the service?"
+            "Are there specific areas needing extra attention?",
+            "What exactly is included in the service?"
         ],
         "Plumbing": [
             "Where exactly is the plumbing issue?",
-            "When did you first notice the issue?",
+            "When did you first notice it?",
             "Is there active water leakage?",
-            "What should be inspected before any repair is agreed?"
+            "What inspection is required before repair?"
         ],
         "Electrician": [
-            "Which appliance, switch or electrical point is affected?",
+            "Which electrical point or appliance is affected?",
             "When does the issue occur?",
-            "Does the issue affect one point or multiple areas?",
-            "What inspection and work are included in the service?"
+            "Does it affect one point or multiple areas?",
+            "What work is included in the service?"
         ],
         "AC service": [
             "What issue are you noticing with the AC?",
-            "When did you first notice the issue?",
-            "When was it last serviced, if you know?",
-            "What inspection is included before any repair is agreed?"
+            "When did you first notice it?",
+            "When was it last serviced, if known?",
+            "What inspection is included?"
         ]
     }
 
-    st.subheader("Things to clarify")
-    for question in service_questions[st.session_state.service]:
-        st.checkbox(question, key=f"check_{question}")
+    st.write("Review these questions before choosing a provider.")
 
-    st.subheader("Questions to ask the service provider")
-    st.write("- What exactly is included in this service?")
-    st.write("- Are there any additional tasks that require separate approval?")
-    st.write("- How will the work be checked after completion?")
+    for i, question in enumerate(questions[st.session_state.service]):
+        st.checkbox(question, key=f"check_{i}")
+
+    st.subheader("Questions to ask your provider")
+
+    st.write("- What exactly is included?")
+    st.write("- Are additional tasks charged separately?")
+    st.write("- How will the completed work be checked?")
     st.write("- What should I prepare before the visit?")
 
     st.warning(
-        "This is general preparation guidance, not a technical diagnosis. "
-        "For electrical or other safety concerns, consult a qualified professional."
+        "This is general preparation guidance, not a technical diagnosis."
     )
 
     col1, col2 = st.columns(2)
+
     with col1:
         if st.button("Back"):
-            previous_step()
+            st.session_state.step = 3
             st.rerun()
+
     with col2:
-        if st.button("View my summary", type="primary"):
-            next_step()
+        if st.button("View my service plan", type="primary"):
+            st.session_state.step = 5
             st.rerun()
 
-# ---------- STEP 5: SUMMARY ----------
+
+# STEP 5: SERVICE PLAN
 elif st.session_state.step == 5:
-    st.header("Your decision summary")
 
-    st.success("Your requirement summary is ready.")
+    st.header("Your service booking plan")
 
-    st.subheader("Your details")
+    st.success("Your service preferences have been prepared.")
+
+    st.subheader("Your requirement")
+
     st.write(f"**Service:** {st.session_state.service}")
     st.write(f"**Requirement:** {st.session_state.problem}")
     st.write(f"**Urgency:** {st.session_state.urgency}")
     st.write(f"**Previous experience:** {st.session_state.last_service}")
 
+    st.divider()
+
+    st.subheader("Your preferred schedule")
+
+    st.write(f"**Preferred date:** {st.session_state.deadline}")
+    st.write(f"**Preferred arrival time:** {st.session_state.time_window}")
+
+    st.divider()
+
+    st.subheader("Professional availability")
+
+    st.warning(
+        "Live professional availability has not been checked."
+    )
+
+    st.write(
+        "Your preferred date and time are not a confirmed booking. "
+        "Check the Urban Company app for actual available slots "
+        "and confirmed arrival timing."
+    )
+
     st.subheader("Your next steps")
-    st.write("1. Review the checklist.")
-    st.write("2. Clarify any unanswered questions.")
-    st.write("3. Compare suitable providers using verified information.")
-    st.write("4. Decide whether to book, explore another option, or wait.")
+
+    st.write("1. Open the Urban Company app.")
+    st.write("2. Select your required service.")
+    st.write("3. Check available professionals and time slots.")
+    st.write("4. Review the booking details before confirming.")
 
     st.info(
-        "You are in control of the decision. This prototype does not "
-        "verify live Urban Company availability, prices, ratings or bookings."
+        "You remain in control. You can book, explore another date, "
+        "choose another provider or wait."
+    )
+
+    st.caption(
+        "This independent prototype does not access live Urban Company "
+        "availability, prices, ratings or booking systems."
     )
 
     st.button("Start again", on_click=restart)
 
+
 st.divider()
-st.caption("Independent student prototype | Not an official Urban Company application")
-st.write(
-    f"**Your deadline:** {st.session_state.deadline}"
-)
+st.caption("Independent student prototype | Not an official Urban Company app")
 
-st.write(
-    f"**Preferred arrival time:** {st.session_state.time_window}"
-)
-
-st.subheader("Availability")
-
-st.warning(
-    "Live professional availability has not been verified. "
-    "Please check the Urban Company app for available slots "
-    "and confirmed arrival timing."
-)
-
-st.subheader("Your next action")
-
-st.write(
-    "Open Urban Company, select your service, "
-    "check available slots, and confirm your booking."
-)
