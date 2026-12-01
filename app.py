@@ -9,20 +9,17 @@ st.set_page_config(
 )
 
 # SESSION STATE
-defaults = { "selected_professional": "Ananya Services",
-"selected_slot": "10 AM – 11 AM",
-"booking_confirmed": False
+defaults = {
     "step": 1,
     "service": "Home cleaning",
     "problem": "",
     "urgency": "Within a week",
     "last_service": "Not sure",
-  "deadline": date.today(),
-"time_window": "Any time",
-"selected_professional": "Ananya Services",
-"selected_slot": "10 AM – 11 AM",
-"booking_confirmed": False
-}
+    "deadline": date.today(),
+    "time_window": "Any time",
+    "selected_professional": "Ananya Services",
+    "selected_slot": "10 AM – 11 AM",
+    "booking_confirmed": False
 }
 
 for key, value in defaults.items():
